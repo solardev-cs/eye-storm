@@ -54,4 +54,13 @@ export function retrato(est, t, ok, cobertura) {
   return { t, ok, cobertura: +cobertura.toFixed(2), celulas };
 }
 
+// Reduz o retrato para exibição/transmissão: trilhas dos últimos 120 min, linhagem a cada 5 min (4 h).
+export function enxugarRetrato(r, maxTrilhaS = 120 * 60) {
+  for (const c of r.celulas) {
+    c.trilha = c.trilha.filter(q => q[0] >= r.t - maxTrilhaS);
+    c.linhagem = c.linhagem.filter((q, i) => i % 5 === 0 && q[0] >= r.t - 4 * 3600);
+  }
+  return r;
+}
+
 export { novoRastreador, periodosFR };

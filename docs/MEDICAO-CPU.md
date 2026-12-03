@@ -33,3 +33,21 @@ quente; 60–110 ms na primeira execução (frio).
 - Cota: 1.440 crons + 4.320 filhos = ~5.800 requisições/dia de 100.000 grátis.
 
 Cron desligado após a medição (`triggers.crons = []`).
+
+## Produção: Worker `eye-storm` (03/12/2026, 15:12–15:21 UTC, dia calmo no RS)
+CPU por invocação (`wrangler tail`), arquitetura fan-out aprovada (plano A):
+
+| Invocação | n | CPU mediana | p95 | máx | Falhas |
+|---|---|---|---|---|---|
+| Cron (lista com start-after + despacha) | 4 | 2 ms | 3 | 3 | 0 |
+| /interno/ingerir (1 arquivo: download, parse, INSERT no D1) | 44 | 4 ms | 27 | 30 | 0 |
+| /interno/passo (motor + gravação do estado e do retrato) | 5 | 3 ms | 3 | 3 | 0 |
+| /api/estado (retrato + flashes de 5 min) | 22 | 2 ms | 3 | 4 | 0 |
+
+Os picos de 16–30 ms na ingestão aconteceram só no arranque (11–12 arquivos atrasados despachados
+de uma vez, isolates frios em paralelo); em regime (2–4 arquivos/min) ficou em 1–7 ms.
+Pior caso do motor medido em Node com a noite do caso Tupanciretã: estado do rastreador até 67 KB,
+retrato até 57 KB, ~0,6 ms para JSON.parse/stringify. Ainda falta medir o motor ao vivo numa noite de
+tempestade no RS.
+Cotas estimadas por dia: ~5.800 invocações internas + acessos à API (de 100 mil);
+D1 ~4.300 linhas de arquivos + ~2.900 de estado/retratos + limpeza horária (de 100 mil escritas).

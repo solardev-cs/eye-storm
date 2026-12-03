@@ -1,0 +1,22 @@
+{
+  // Eye of the Storm: ingestão GLM + motor + API (plano Workers FREE, D1 dentro da cota grátis).
+  // Arquitetura medida em docs/MEDICAO-CPU.md: o cron só lista e despacha; cada arquivo GLM é
+  // processado numa invocação própria (service binding SELF), e o passo do motor em outra.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "eye-storm",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["* * * * *"] },
+  "vars": { "MAX_ARQ_POR_CRON": "12" },
+  "services": [{ "binding": "SELF", "service": "eye-storm" }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "eye-storm",
+      "database_id": "2e998251-2e0b-4393-9365-00dc51d95f84",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

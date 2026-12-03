@@ -96,4 +96,10 @@ B852 Dilermando de Aguiar, A837 Soledade, A856 Palmeira das Missões, A805 Santo
   ela cai a ~5 flashes/5 min e o rastreio troca de vizinho).
 - Sede dos municípios: coordenadas do dataset aberto kelvins/municipios-brasileiros (Tupanciretã
   -29.0858, -53.8445, ~1,8 km da estação Inmet usada no estudo).
-- Próximo: tempo real (Worker de ingestão com fan-out + D1 + API) e deploy do Pages pelo GitHub.
+- Tempo real NO AR desde 03/12/2026 15:12 UTC: Worker `eye-storm` (workers/eye-storm) com cron 1 min,
+  ingestão fan-out, motor e API em https://eye-storm.kikisauer.workers.dev (/api/estado, /api/saude), D1 `eye-storm`.
+  Front-end: tempo real é o modo padrão (consulta a cada 30 s; atraso > 6 min ou falha = SEM DADOS);
+  replay em ?modo=replay. Raios em azul no mapa.
+- Worker de teste `eye-storm-glm-bench` segue publicado, sem cron (pode ser apagado).
+- Próximo: ligar o Cloudflare Pages ao GitHub (build `node scripts/build-web.mjs`, saída `dist`) e medir o
+  motor ao vivo numa noite de tempestade.

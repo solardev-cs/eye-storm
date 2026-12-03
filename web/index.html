@@ -14,7 +14,10 @@
       <strong>Eye of the Storm</strong>
       <span>Tempestades severas por município · Rio Grande do Sul</span>
     </div>
-    <span class="modo" id="modo">REPLAY · 20/11/2026</span>
+    <nav class="modos" aria-label="Modo">
+      <a href="./" id="modo-tr">Tempo real</a>
+      <a href="?modo=replay" id="modo-replay">Replay 20/11/2026</a>
+    </nav>
   </header>
 
   <main class="layout">
@@ -27,7 +30,7 @@
         <span><i class="ponto"></i>raios (5 min)</span>
         <span><i class="cone"></i>cone 60 min</span>
       </div>
-      <div class="carregando" id="carregando">Carregando raios do caso…</div>
+      <div class="carregando" id="carregando">Carregando…</div>
     </div>
 
     <aside class="painel">
@@ -50,7 +53,15 @@
 
       <section class="bloco" id="outras"></section>
 
-      <section class="bloco replay">
+      <section class="bloco status" id="sec-tr" hidden>
+        <div class="replay-topo">
+          <span class="rotulo">Tempo real</span>
+          <span class="hora" id="hora-tr">--:--</span>
+        </div>
+        <p class="dica" id="status-tr">Conectando…</p>
+      </section>
+
+      <section class="bloco replay" id="sec-replay" hidden>
         <div class="replay-topo">
           <span class="rotulo">Replay do caso</span>
           <span class="hora" id="hora">--:--</span>
