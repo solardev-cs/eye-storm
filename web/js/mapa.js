@@ -31,9 +31,9 @@ export function criarMapa(el, { aoClicarMunicipio }) {
     mapa.addLayer({ id: 'cones', type: 'fill', source: 'cones', paint: { 'fill-color': corSev, 'fill-opacity': 0.13 } });
     mapa.addLayer({ id: 'cones-borda', type: 'line', source: 'cones', paint: { 'line-color': corSev, 'line-width': 1, 'line-dasharray': [3, 2], 'line-opacity': 0.7 } });
     mapa.addLayer({ id: 'flashes', type: 'circle', source: 'flashes',
-      paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 1.4, 9, 3], 'circle-color': '#fbc02d',
+      paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 1.4, 9, 3], 'circle-color': '#1e88e5',
         'circle-opacity': ['interpolate', ['linear'], ['get', 'idade'], 0, 0.95, 300, 0.25],
-        'circle-stroke-color': '#8d6e00', 'circle-stroke-width': 0.3 } });
+        'circle-stroke-color': '#0d47a1', 'circle-stroke-width': 0.3 } });
     mapa.addLayer({ id: 'linhagem', type: 'line', source: 'linhagem', paint: { 'line-color': '#5b6675', 'line-width': 1.5, 'line-dasharray': [1, 2] } });
     mapa.addLayer({ id: 'trilhas', type: 'line', source: 'trilhas', layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': corSev, 'line-width': ['case', ['get', 'principal'], 3.5, 2], 'line-opacity': 0.9 } });
