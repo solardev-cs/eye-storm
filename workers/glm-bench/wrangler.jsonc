@@ -1,0 +1,12 @@
+{
+  // Worker de TESTE (plano Free): mede o CPU real do parse de arquivos GLM.
+  // Desligar o cron depois da medição (remover "triggers" e fazer deploy de novo).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "eye-storm-glm-bench",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["* * * * *"] },
+  "vars": { "FILES_PER_RUN": "3" }
+}
