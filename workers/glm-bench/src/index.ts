@@ -10,7 +10,7 @@
 
 import { parseGlmFlashes, glmStartTime, GLM_BUCKET } from '../../../src/glm/hdf5-mini.js';
 
-interface Env { FILES_PER_RUN?: string }
+interface Env { FILES_PER_RUN?: string; CRON_MODE?: 'full' | 'lean' | 'fanout'; SELF?: Fetcher }
 type Mode = 'list' | 'fetch' | 'parse';
 
 // Caixa aproximada do RS (com folga para células que entram no estado).
@@ -40,6 +40,28 @@ async function latestKeys(n: number): Promise<string[]> {
   return keys.slice(-n);
 }
 
+// Listagem enxuta: start-after = nome do arquivo de ~sinceS segundos atrás, então o bucket
+// devolve só os poucos arquivos novos (XML pequeno) em vez dos ~180 da hora.
+function keyAt(d: Date): string {
+  const y = d.getUTCFullYear();
+  const doy = Math.floor((Date.UTC(y, d.getUTCMonth(), d.getUTCDate()) - Date.UTC(y, 0, 1)) / 86400000) + 1;
+  return `${hourPrefix(d)}OR_GLM-L2-LCFA_G19_s${y}${pad(doy, 3)}${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}0`;
+}
+async function latestKeysLean(n: number, sinceS = 120): Promise<string[]> {
+  const now = new Date(), from = new Date(now.getTime() - sinceS * 1000);
+  const after = keyAt(from);
+  const list = async (prefix: string) => {
+    const r = await fetch(`${GLM_BUCKET}?list-type=2&prefix=${prefix}&start-after=${after}`);
+    if (!r.ok) throw new Error(`listagem ${r.status}`);
+    const xml = await r.text(); const out: string[] = []; const re = /<Key>([^<]+)<\/Key>/g;
+    for (let m; (m = re.exec(xml)); ) out.push(m[1]);
+    return out;
+  };
+  let keys = await list(hourPrefix(now));
+  if (hourPrefix(from) !== hourPrefix(now)) keys = (await list(hourPrefix(from))).concat(keys);
+  return keys.slice(-n);
+}
+
 async function processKey(key: string, mode: Mode) {
   const r = await fetch(GLM_BUCKET + key);
   if (!r.ok) throw new Error(`download ${r.status} ${key}`);
@@ -56,8 +78,8 @@ async function processKey(key: string, mode: Mode) {
   return out;
 }
 
-async function run(mode: Mode, n: number, key?: string | null) {
-  const keys = key ? [key] : await latestKeys(n);
+async function run(mode: Mode, n: number, key?: string | null, lean = false) {
+  const keys = key ? [key] : lean ? await latestKeysLean(n) : await latestKeys(n);
   if (mode === 'list') return { mode, keys: keys.map(k => k.split('/').pop()) };
   const files = [];
   for (const k of keys) files.push(await processKey(k, mode)); // sequencial: 1 arquivo por vez na memória
@@ -72,7 +94,7 @@ export default {
     if (!['list', 'fetch', 'parse'].includes(mode)) return new Response('mode inválido', { status: 400 });
     const n = Math.min(Math.max(Number(url.searchParams.get('n') ?? 1), 1), 10);
     try {
-      const result = await run(mode, n, url.searchParams.get('key'));
+      const result = await run(mode, n, url.searchParams.get('key'), url.searchParams.get('lean') === '1');
       console.log(JSON.stringify({ src: 'fetch', ...result }));
       return Response.json(result);
     } catch (e) {
@@ -83,7 +105,15 @@ export default {
 
   async scheduled(_ev: ScheduledController, env: Env): Promise<void> {
     const n = Number(env.FILES_PER_RUN ?? 3);
-    const result = await run('parse', n);
+    if (env.CRON_MODE === 'fanout' && env.SELF) {
+      // Cron só lista; cada arquivo vira uma invocação própria (limite de CPU próprio).
+      const keys = await latestKeysLean(n);
+      const res = await Promise.all(keys.map(k =>
+        env.SELF!.fetch(`https://self/bench?mode=parse&key=${encodeURIComponent(k)}`).then(async r => { await r.text(); return r.status; })));
+      console.log(JSON.stringify({ src: 'cron', mode: 'fanout', keys: keys.length, status: res }));
+      return;
+    }
+    const result = await run('parse', n, null, env.CRON_MODE === 'lean');
     console.log(JSON.stringify({ src: 'cron', ...result }));
   },
 } satisfies ExportedHandler<Env>;

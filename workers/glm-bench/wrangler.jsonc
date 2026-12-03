@@ -7,6 +7,10 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "observability": { "enabled": true },
-  "triggers": { "crons": ["* * * * *"] },
-  "vars": { "FILES_PER_RUN": "3" }
+  // Cron desligado após a medição de 03/12/2026. Para medir de novo: ["* * * * *"]
+  "triggers": { "crons": [] },
+  // CRON_MODE: full (lista a hora toda + 3 parses), lean (start-after + 3 parses),
+  // fanout (lista enxuta e despacha 1 arquivo por invocação via service binding SELF)
+  "vars": { "FILES_PER_RUN": "3", "CRON_MODE": "fanout" },
+  "services": [{ "binding": "SELF", "service": "eye-storm-glm-bench" }]
 }
