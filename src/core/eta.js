@@ -79,13 +79,12 @@ export function cone(aj, minutos = 60, p = PARAM_ETA) {
   const ux = aj.vx / Math.hypot(aj.vx, aj.vy), uy = aj.vy / Math.hypot(aj.vx, aj.vy);
   const b = Math.max(p.coneBaseKm, aj.residuoKm);
   const pt = (dx, dy) => { const [la, lo] = desloca(aj.lat, aj.lon, dx, dy); return [lo, la]; };
+  // s = -1 (lado direito do movimento) ... +1 (lado esquerdo); perpendicular esquerda = (-uy, ux)
   const anel = [pt(uy * b, -ux * b)];
   for (let k = -8; k <= 8; k++) {
-    const a = -alfa * k / 8, c = Math.cos(a), s = Math.sin(a);
-    const dx = ux * c - uy * s, dy = ux * s + uy * c;
-    // arco a partir da base lateral correspondente
-    const lado = k / 8 * b;
-    anel.push(pt(dx * L - uy * lado, dy * L + ux * lado));
+    const s = k / 8, a = s * alfa, c = Math.cos(a), sn = Math.sin(a);
+    const dx = ux * c - uy * sn, dy = ux * sn + uy * c; // direção girada (anti-horário = esquerda)
+    anel.push(pt(dx * L - uy * s * b, dy * L + ux * s * b));
   }
   anel.push(pt(-uy * b, ux * b));
   anel.push(anel[0]);

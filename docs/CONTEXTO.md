@@ -78,3 +78,22 @@ B852 Dilermando de Aguiar, A837 Soledade, A856 Palmeira das Missões, A805 Santo
 - GitHub Pages descartado para tempo real.
 - Sistema deve mostrar "SEM DADOS" quando o GLM falhar, nunca "sem risco".
 - Malha municipal do RS (IBGE, 497 municípios) simplificada como asset estático.
+
+## Status (03/12/2026)
+- Medição de CPU feita (docs/MEDICAO-CPU.md). APROVADO o plano A: Worker Free + D1, com fan-out
+  (cron só lista com start-after e despacha 1 arquivo GLM por invocação via service binding):
+  cron ~1 ms, parse 3 ms mediana / 6 ms p95. Três arquivos numa invocação só = 14 ms (estoura os 10 ms).
+- Marco 1 (replay Tupanciretã) implementado: núcleo em src/core/ (JS puro, mesmo código no navegador,
+  nos testes e, depois, no Worker), site estático em web/ (build: npm run build -> dist/; local: npm run web),
+  testes em tests/ (npm test). Dados do replay: web/data/replay/tupancireta-20261120.json, extraídos dos
+  1.077 arquivos GLM reais por scripts/replay/ (brutos em data/raw/, fora do git).
+- Resultados do motor no caso: trilha com erro RMS 2,6 km vs referência; c20 com correlação 0,95; rumo
+  ~55° e ~75 km/h; jumps 01:00/01:02/01:06/01:28/01:34 e 02:56/03:02 (o teste 2σ é idêntico ao script de
+  referência, que também acusa 01:48, 02:06 e 03:34 no platô); ETA erro ≤ 10 min em > 80% dos minutos desde
+  01:27 e sempre ≤ 10 min desde 02:01 (o script de referência também passa de 10 min às 01:47–01:52);
+  passagem ≤ 17 km; aproximação máxima às 03:19. Nível "Alerta severo" para Tupanciretã desde 02:20 (~1 h antes).
+- Linhagem: a célula é seguida continuamente desde 00:20 (a referência desde 23:57; entre 00:07 e 00:17
+  ela cai a ~5 flashes/5 min e o rastreio troca de vizinho).
+- Sede dos municípios: coordenadas do dataset aberto kelvins/municipios-brasileiros (Tupanciretã
+  -29.0858, -53.8445, ~1,8 km da estação Inmet usada no estudo).
+- Próximo: tempo real (Worker de ingestão com fan-out + D1 + API) e deploy do Pages pelo GitHub.

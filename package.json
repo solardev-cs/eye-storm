@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "build": "node scripts/build-web.mjs",
+    "web": "node scripts/build-web.mjs && node scripts/servir.mjs 8788"
   }
 }
