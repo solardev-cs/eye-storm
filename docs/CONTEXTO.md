@@ -1,10 +1,9 @@
 # Eye of the Storm: contexto do projeto (conversa de 03/12/2026)
 
 ## Origem da ideia
-Christopher (engenheiro eletricista, solar/BESS, mora em Panambi-RS) quer um produto de aviso antecipado de
-tempestades severas (supercélulas, tornados, micro/macroexplosões) em nível de município no RS, para vender
-a prefeituras (licitação), cooperativas agrícolas, seguradoras e distribuidoras. Ideia inicial: "radar cidadão",
-um radar pequeno e barato por cidade. Nome do projeto: Eye of the Storm (pasta eye-storm).
+Produto de aviso antecipado de tempestades severas (supercélulas, tornados, micro/macroexplosões) em nível
+de município no RS. Ideia inicial: "radar cidadão", um radar pequeno e barato por cidade.
+Nome do projeto: Eye of the Storm (pasta eye-storm).
 
 ## Conclusões da análise
 - Radar de golfe/marítimo não serve como sensor de alerta: alcance curto, sem Doppler (no marítimo), feixe vertical
